@@ -88,6 +88,18 @@ int main (int argc, char** argv)
             for (int t = 0; t < bochka::kRoomTypes; ++t) { bochka::Params q = p; q.roomType = t; auto oq = run (x, sr, q, 512); writeWav (dir + "/room_" + std::to_string (t) + ".wav", oq.L, oq.R, sr);
                 bool ok = true; for (auto v : oq.L) if (! std::isfinite (v) || std::abs (v) > 0.981f) ok = false; check (ok, "Room tipo " + std::to_string (t) + ": valori validi"); }
             bochka::Params q = p; q.body = 1; auto ob = run (x, sr, q, 512); writeWav (dir + "/pieno.wav", ob.L, ob.R, sr);
+            {   // Body e Rumble Size girati mentre suona: nessun salto (i riverberi sono pronti e si incrociano)
+                bochka::Engine e; e.prepare (sr, 2); bochka::Params m = p; e.setParams (m);
+                std::vector<float> L2 (x), R2 (x);
+                for (size_t i = 0; i < x.size(); i += 256)
+                {
+                    m.body = (float) (0.5 + 0.5 * std::sin ((double) i / sr * 3.0)); m.rumbleSize = (float) (0.5 + 0.45 * std::sin ((double) i / sr * 1.7)); e.setParams (m);
+                    const int n = (int) std::min<size_t> (256, x.size() - i); float* io[2] = { L2.data() + i, R2.data() + i }; e.process (io, 2, n);
+                }
+                double jm = 0, jx = 0; for (size_t i = (size_t) (6 * B); i + 1 < (size_t) (22 * B); ++i) { jm = std::max (jm, (double) std::abs (L2[i + 1] - L2[i])); jx = std::max (jx, (double) std::abs (x[i + 1] - x[i])); }
+                check (jm < 2.5 * jx + 0.02, "Body e Size girati mentre suona: nessun salto (" + std::to_string (jm) + ")");
+                writeWav (dir + "/body_sweep.wav", L2, R2, sr);
+            }
             q = p; q.shift = 0; auto os = run (x, sr, q, 512); writeWav (dir + "/shift_0.wav", os.L, os.R, sr);
             check (std::abs (rmsDb (os.L, (size_t) (6 * B), (size_t) (22 * B)) - r1) < 4, "Shift 0: volume vicino al default");
         }

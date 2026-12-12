@@ -107,15 +107,62 @@ void BochkaProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuf
     engine.process (buf.getArrayOfWritePointers(), buf.getNumChannels(), buf.getNumSamples());
 }
 
+#if ! BOCHKA_NO_WEBVIEW
+ #include "WebEditor.h"
+juce::AudioProcessorEditor* BochkaProcessor::createEditor() { return new WebEditor (*this); }
+#else
 juce::AudioProcessorEditor* BochkaProcessor::createEditor() { return new juce::GenericAudioProcessorEditor (*this); }
+#endif
+
+// ------------------------------------------------------------------ preset di fabbrica
+namespace
+{
+    struct Preset { const char* name; std::vector<std::pair<const char*, float>> v; };   // valori reali (non normalizzati)
+    const std::vector<Preset>& presets()
+    {
+        static const std::vector<Preset> p = {
+            { "INFEED Bochka", {} },
+            { "Pieno", { { "body", 100.f } } },
+            { "Sul Colpo", { { "shift", 0.f } } },
+            { "Steel Tank", { { "roomType", 1.f }, { "room", 60.f } } },
+            { "Pipe Echo", { { "roomType", 2.f } } },
+            { "Warehouse", { { "roomType", 4.f }, { "width", 120.f } } },
+            { "Dry Bochka", { { "room", 0.f } } },
+            { "Deep Sub", { { "sub", 150.f }, { "subDirect", 150.f }, { "rumbleTone", 260.f } } },
+            { "Wobble", { { "move", 200.f }, { "bounce", 3.f } } },
+            { "Key Room", { { "roomKeyLock", 1.f }, { "roomFilter", 2.f }, { "roomFreq", 900.f } } },
+            { "Burnt Room", { { "roomDrive", 1.f }, { "roomDriveDb", 14.f }, { "roomFilter", 1.f }, { "roomFreq", 600.f } } },
+            { "Wide", { { "width", 150.f } } },
+        };
+        return p;
+    }
+}
+int BochkaProcessor::numPresets() { return (int) presets().size(); }
+juce::String BochkaProcessor::presetName (int i) { return juce::isPositiveAndBelow (i, numPresets()) ? presets()[(size_t) i].name : ""; }
+void BochkaProcessor::applyPreset (int i)
+{
+    if (! juce::isPositiveAndBelow (i, numPresets())) return;
+    presetIndex = i;
+    for (auto* prm : getParameters())   // prima tutto ai valori di default, poi le differenze del preset
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm)) { r->beginChangeGesture(); r->setValueNotifyingHost (r->getDefaultValue()); r->endChangeGesture(); }
+    for (auto& [id, val] : presets()[(size_t) i].v)
+        if (auto* r = apvts.getParameter (id)) { r->beginChangeGesture(); r->setValueNotifyingHost (r->convertTo0to1 (val)); r->endChangeGesture(); }
+}
 
 void BochkaProcessor::getStateInformation (juce::MemoryBlock& d)
 {
-    if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, d);
+    auto st = apvts.copyState(); st.setProperty ("preset", presetIndex, nullptr);
+    if (auto xml = st.createXml()) copyXmlToBinary (*xml, d);
 }
 void BochkaProcessor::setStateInformation (const void* data, int size)
 {
-    if (auto xml = getXmlFromBinary (data, size)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
+    if (auto xml = getXmlFromBinary (data, size))
+        if (xml->hasTagName (apvts.state.getType()))
+        {
+            auto st = juce::ValueTree::fromXml (*xml);
+            presetIndex = juce::jlimit (0, numPresets() - 1, (int) st.getProperty ("preset", 0));
+            apvts.replaceState (st);
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new BochkaProcessor(); }

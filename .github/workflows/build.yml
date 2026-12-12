@@ -36,6 +36,9 @@ jobs:
           ART="build/Bochka_artefacts/Release"
           cp -R "$ART/VST3/BOCHKA.vst3" dist/
           cp -R "$ART/AU/BOCHKA.component" dist/
+          mkdir -p dist/BOCHKA.vst3/Contents/Resources/licenses dist/BOCHKA.component/Contents/Resources/licenses
+          cp ui/licenses/* dist/BOCHKA.vst3/Contents/Resources/licenses/
+          cp ui/licenses/* dist/BOCHKA.component/Contents/Resources/licenses/
           codesign --force --deep --sign - "dist/BOCHKA.vst3"
           codesign --force --deep --sign - "dist/BOCHKA.component"
           cd dist && ditto -c -k --sequesterRsrc --keepParent "BOCHKA.vst3" "BOCHKA-VST3.zip" && ditto -c -k --sequesterRsrc --keepParent "BOCHKA.component" "BOCHKA-AU.zip"

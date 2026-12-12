@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(BOCHKA VERSION 0.1.0)
+project(BOCHKA VERSION 0.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,12 +35,19 @@ juce_add_plugin(Bochka
     AU_MAIN_TYPE kAudioUnitType_Effect
     VST3_CATEGORIES Fx Distortion)
 
-target_sources(Bochka PRIVATE Source/PluginProcessor.cpp)
-target_compile_definitions(Bochka PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+target_sources(Bochka PRIVATE Source/PluginProcessor.cpp Source/WebEditor.cpp)
+
+# interfaccia web (HTML, immagini, font) incorporata nel plugin: funziona offline
+juce_add_binary_data(BochkaUI SOURCES
+    ui/index.html ui/knob.webp ui/logo.webp
+    ui/Oswald.ttf ui/ShareTechMono.ttf ui/BigShoulders.ttf)
+
+target_compile_definitions(Bochka PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(Bochka
     PRIVATE
+        BochkaUI
         juce::juce_audio_processors
-        juce::juce_audio_utils
+        juce::juce_gui_extra
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags

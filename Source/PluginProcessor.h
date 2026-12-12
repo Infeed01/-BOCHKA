@@ -16,16 +16,23 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return 2.0; }
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return "INFEED Bochka"; }
+    int getNumPrograms() override { return numPresets(); }
+    int getCurrentProgram() override { return presetIndex; }
+    void setCurrentProgram (int i) override { applyPreset (i); }
+    const juce::String getProgramName (int i) override { return presetName (i); }
     void changeProgramName (int, const juce::String&) override {}
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    static int numPresets();
+    static juce::String presetName (int i);
+    void applyPreset (int i);
+    int getPresetIndex() const { return presetIndex; }
+    const bochka::Engine& getEngine() const { return engine; }
+    double getBpm() const { return last.bpm; }
 private:
+    int presetIndex = 0;
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     bochka::Params readParams (double hostBpm);
     bochka::Engine engine;

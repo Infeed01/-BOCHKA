@@ -15,6 +15,7 @@
 #include "Oversampler.h"
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <complex>
 #include <cstdint>
@@ -112,20 +113,23 @@ class Convolver
 {
 public:
     static constexpr int B = 256;
-    void setIR (const std::vector<double>& ir)
+    using Spectrum = std::vector<std::vector<std::complex<double>>>;
+    static Spectrum makeSpectrum (const std::vector<double>& ir)
     {
-        fft.prepare (2 * B);
-        P = std::max (1, (int) ((ir.size() + B - 1) / B));
-        H.assign ((size_t) P, std::vector<std::complex<double>> ((size_t) (2 * B)));
+        Fft f; f.prepare (2 * B);
+        const int P = std::max (1, (int) ((ir.size() + B - 1) / B));
+        Spectrum H ((size_t) P, std::vector<std::complex<double>> ((size_t) (2 * B)));
         for (int p = 0; p < P; ++p)
         {
             auto& h = H[(size_t) p];
             for (int i = 0; i < B; ++i) { const size_t k = (size_t) (p * B + i); h[(size_t) i] = k < ir.size() ? ir[k] : 0.0; }
-            fft.run (h, false);
+            f.run (h, false);
         }
-        X.assign ((size_t) P, std::vector<std::complex<double>> ((size_t) (2 * B)));
-        reset();
+        return H;
     }
+    // la memoria di ingresso è dimensionata per l'IR più lunga; si cambia IR senza perdere la storia
+    void prepare (int maxPartitions) { fft.prepare (2 * B); X.assign ((size_t) maxPartitions, std::vector<std::complex<double>> ((size_t) (2 * B))); P = maxPartitions; reset(); }
+    void setSpectrum (const Spectrum* h) noexcept { Hs = h; }
     void reset()
     {
         for (auto& x : X) std::fill (x.begin(), x.end(), std::complex<double> {});
@@ -145,9 +149,10 @@ private:
         for (int i = 0; i < 2 * B; ++i) xf[(size_t) i] = inBuf[(size_t) i];
         fft.run (xf, false);
         std::fill (acc.begin(), acc.end(), std::complex<double> {});
-        for (int p = 0; p < P; ++p)
+        const int np = Hs ? std::min (P, (int) Hs->size()) : 0;
+        for (int p = 0; p < np; ++p)
         {
-            const auto& xp = X[(size_t) ((head - p + P) % P)]; const auto& hp = H[(size_t) p];
+            const auto& xp = X[(size_t) ((head - p + P) % P)]; const auto& hp = (*Hs)[(size_t) p];
             for (int k = 0; k < 2 * B; ++k) acc[(size_t) k] += xp[(size_t) k] * hp[(size_t) k];
         }
         fft.run (acc, true);
@@ -155,8 +160,8 @@ private:
         for (int i = 0; i < B; ++i) inBuf[(size_t) i] = inBuf[(size_t) (B + i)];
         head = (head + 1) % P;
     }
-    Fft fft; int P = 1, idx = 0, head = 0;
-    std::vector<std::vector<std::complex<double>>> H, X;
+    Fft fft; int P = 1, idx = 0, head = 0; const Spectrum* Hs = nullptr;
+    std::vector<std::vector<std::complex<double>>> X;
     std::vector<double> inBuf, outBuf; std::vector<std::complex<double>> acc;
 };
 
@@ -269,7 +274,12 @@ public:
         room.prepare (sr);
         cPk = std::exp (-1.0 / (sr * 1.5));      // inseguitori di picco lenti (1.5 s): stanno al posto della normalizzazione del prototipo
         cRms = std::exp (-1.0 / (sr * 0.4));
-        lastIrSize = -1; lastRoomKey = -1;
+        // riverberi del rumble pronti in anticipo (21 grandezze): girare Size o Body non ricalcola niente sul thread audio
+        irBank.clear(); int maxP = 1;
+        for (int k = 0; k < kIrSteps; ++k) { irBank.push_back (Convolver::makeSpectrum (makeIR (k / (double) (kIrSteps - 1)))); maxP = std::max (maxP, (int) irBank.back().size()); }
+        conv[0].prepare (maxP); conv[1].prepare (maxP);
+        irCur = -1; irAct = 0; irFade = 0;
+        lastRoomKey = -1;
         setParams (p);
         reset();
     }
@@ -277,7 +287,7 @@ public:
     {
         for (auto& r : dryRing) std::fill (r.begin(), r.end(), 0.0);
         std::fill (rumRing.begin(), rumRing.end(), 0.0);
-        wpos = 0; det.reset(); conv.reset(); osIn.reset(); osFuzz.reset(); osRoom[0].reset(); osRoom[1].reset();
+        wpos = 0; det.reset(); conv[0].reset(); conv[1].reset(); osIn.reset(); osFuzz.reset(); osRoom[0].reset(); osRoom[1].reset();
         rumLp.reset(); rumHpX.reset(); subLp2.reset(); dcIn.reset(); dcFz.reset(); subLp.reset(); dcL.reset(); dcR.reset();
         rumHp.reset(); for (auto* f : { &roomF[0], &roomF[1], &roomF2[0], &roomF2[1] }) { f->a.reset(); f->b.reset(); }
         room.reset(); stIn = {}; stFuzz = {}; stRoom[0] = stRoom[1] = {};
@@ -292,7 +302,13 @@ public:
         effDuck = p.duck * (1 - b) + 0.4 * b;
         effSize = p.rumbleSize * (1 - b) + 0.65 * b;
         effLp = p.rumbleLpHz * (1 - b) + 380.0 * b;
-        if (std::abs (effSize - lastIrSize) > 1e-4) { conv.setIR (makeIR (effSize)); lastIrSize = effSize; }
+        if (! irBank.empty())
+        {
+            const int k = (int) std::lround (std::clamp (effSize, 0.0, 1.0) * (kIrSteps - 1));
+            if (irCur < 0) { irCur = k; conv[irAct].setSpectrum (&irBank[(size_t) k]); conv[1 - irAct].setSpectrum (&irBank[(size_t) k]); }
+            else if (k != irCur && irFade == 0) { irCur = k; irAct = 1 - irAct; conv[irAct].setSpectrum (&irBank[(size_t) k]); irFade = (int) (0.06 * sr); irFadeLen = irFade; }
+            else if (k != irCur) irPending = k;
+        }
         rumLp.set (false, sr, effLp); rumHp.set (1, sr, 35, 0.7071);
         dcIn.set (sr, 25.0); dcFz.set (sr, 25.0);
         rumHpX.set (true, sr, p.subXoverHz); subLp.set (false, sr, p.subXoverHz); subLp2.set (false, sr, p.subXoverHz);
@@ -325,7 +341,15 @@ public:
             const double xn = m / std::max (pkIn, 0.02);
             // Laser 12 dB (come il prototipo: drv = forge(x, Laser, 12 dB, bias 0.1, c 0.5)), oversampling 4x
             const double drv = osIn.process (xn, [this] (double v) { return (double) fold::process (fold::Laser, (float) (v * 3.981 + 0.1), 0.5f, stIn, (float) (sr * 4)); });
-            const double verb = conv.process (dcIn.run (drv));   // come nel prototipo: via la continua del bias prima del riverbero
+            const double dIn = dcIn.run (drv);   // come nel prototipo: via la continua del bias prima del riverbero
+            const double vA = conv[irAct].process (dIn), vB = conv[1 - irAct].process (dIn);
+            double verb = vA;
+            if (irFade > 0)
+            {
+                const double a = 1.0 - (double) irFade / irFadeLen;   // dissolvenza dal riverbero vecchio al nuovo (60 ms)
+                verb = vA * a + vB * (1.0 - a);
+                if (--irFade == 0) { conv[1 - irAct].setSpectrum (&irBank[(size_t) irCur]); if (irPending >= 0 && irPending != irCur) { const int k = irPending; irPending = -1; irCur = k; irAct = 1 - irAct; conv[irAct].setSpectrum (&irBank[(size_t) k]); irFade = irFadeLen; } else irPending = -1; }
+            }
             pkWet = std::max (std::abs (verb), pkWet * cPk);
             const double fz = osFuzz.process (verb / std::max (pkWet, 1e-6), [this] (double v) { return (double) fold::process (fold::Fuzz, (float) (v * dbg (p.rumbleDriveDb) + 0.2), 0.5f, stFuzz, (float) (sr * 4)); });
             double rum = rumHp.run (rumLp.run (dcFz.run (fz)));
@@ -333,7 +357,7 @@ public:
 
             // ---- uscita (tempo presente = ingresso - look)
             const int64_t now = wpos - look;
-            while (! pendingHit.empty() && pendingHit.front() - kDetBack <= now) { tSince = (int64_t) (now - (pendingHit.front() - kDetBack)); pendingHit.erase (pendingHit.begin()); subPh = 0; }
+            while (! pendingHit.empty() && pendingHit.front() - kDetBack <= now) { tSince = (int64_t) (now - (pendingHit.front() - kDetBack)); pendingHit.erase (pendingHit.begin()); subPh = 0; publishSnap(); }
             const double ts = tSince < (1 << 29) ? (double) tSince / sr : 10.0;
             double tn = 10.0; if (! pendingHit.empty()) tn = (double) (pendingHit.front() - kDetBack - now) / sr;
             const double phase = tSince < (1 << 29) ? (double) tSince / beatLen : 2.0;
@@ -411,6 +435,11 @@ public:
             // Mix con l'originale (ritardato, allineato)
             oL = p.mix * oL + (1 - p.mix) * dL; oR = p.mix * oR + (1 - p.mix) * dR;
             io[0][i] = (float) oL; if (ch > 1) io[1][i] = (float) oR;
+            if (tSince < (1 << 29) && beatLen > 0)
+            {
+                const int b = (int) ((double) tSince / beatLen * kSnapBins);
+                if (b >= 0 && b < kSnapBins) { binIn[(size_t) b] = std::max (binIn[(size_t) b], (float) std::abs (0.5 * (dL + dR))); binOut[(size_t) b] = std::max (binOut[(size_t) b], (float) std::max (std::abs (oL), std::abs (oR))); }
+            }
             if (tSince < (1 << 29)) ++tSince;
             ++wpos;
         }
@@ -418,6 +447,16 @@ public:
 
     // per i test
     int64_t hitCount = 0;
+    // schermo: inviluppo dell'ultimo battito (dal colpo al successivo), ingresso e uscita
+    static constexpr int kSnapBins = 300;
+    std::array<std::atomic<float>, kSnapBins> snapIn {}, snapOut {};
+    std::atomic<int> snapSeq { 0 };
+    std::atomic<int64_t> hitsOut { 0 };
+    void publishSnap() noexcept
+    {
+        if (snapPending) { for (int k = 0; k < kSnapBins; ++k) { snapIn[(size_t) k].store (binIn[(size_t) k], std::memory_order_relaxed); snapOut[(size_t) k].store (binOut[(size_t) k], std::memory_order_relaxed); } snapSeq.fetch_add (1, std::memory_order_release); }
+        binIn.fill (0); binOut.fill (0); snapPending = true; hitsOut.fetch_add (1, std::memory_order_relaxed);
+    }
     double moveTableMaxOffset() const { double m = 0; for (auto v : moveTab) m = std::max (m, std::abs (v)); return m; }
     static constexpr double kOutTrim = 0.208;   // calibrato sul prototipo (punch 84, Classico v5, Room Metal 0.5)
     static constexpr double kRumTrim = 0.55;
@@ -494,7 +533,9 @@ private:
     dsp::HitDetector det; std::vector<int64_t> pendingHit; int64_t tSince = 1 << 30;
     static constexpr int kDetBack = 90;             // ~2 ms: il rilevatore scatta poco dopo l'inizio vero del colpo
     static constexpr double kRumLat = 46.5 * 2 + Convolver::B;   // latenza interna della catena del rumble (2 oversampler + convoluzione)
-    Convolver conv; bounce::Oversampler4x osIn, osFuzz; std::array<bounce::Oversampler4x, 2> osRoom;
+    static constexpr int kIrSteps = 21;
+    std::vector<Convolver::Spectrum> irBank; Convolver conv[2]; int irCur = -1, irAct = 0, irFade = 0, irFadeLen = 1, irPending = -1;
+    bounce::Oversampler4x osIn, osFuzz; std::array<bounce::Oversampler4x, 2> osRoom;
     fold::State stIn, stFuzz; std::array<fold::State, 2> stRoom;
     struct Hp1 { double a = 0, x1 = 0, y1 = 0; void set (double sr, double fc) { a = std::exp (-2 * kPi * fc / sr); } void reset() { x1 = y1 = 0; }
                  inline double run (double x) noexcept { const double y = a * (y1 + x - x1); x1 = x; y1 = y; return y; } };
@@ -504,8 +545,9 @@ private:
     Room room;
     double pkIn = 0.05, pkWet = 0.05, pkMix = 0.05, cPk = 0.9999, cRms = 0.999, rmsMix = 1e-6, rmsRoom = 1e-6, rmsRumLo = 1e-6, rmsSub = 1e-6;
     double subG = 1.0, roomG = 1.0, subPh = 0, moveOff = 0, beatLen = 16000;
-    double effDuck = 0.6, effSize = 0.5, effLp = 320, lastIrSize = -1, lastRoomKey = -1;
+    double effDuck = 0.6, effSize = 0.5, effLp = 320, lastRoomKey = -1;
     std::vector<double> moveTab;
+    std::array<float, kSnapBins> binIn {}, binOut {}; bool snapPending = false;
 };
 
 } // namespace bochka
