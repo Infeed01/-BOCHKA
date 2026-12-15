@@ -1,0 +1,463 @@
+
+    AU Validation Tool
+    Version: 1.10.0 
+    Copyright 2003-2019, Apple Inc. All Rights Reserved.
+    Specify -h (-help) for command options
+
+--------------------------------------------------
+VALIDATING AUDIO UNIT: 'aufx' - 'IfBk' - 'Infd'
+--------------------------------------------------
+Manufacturer String: INFEED
+AudioUnit Name: BOCHKA
+Component Version: 0.2.0 (0x200)
+
+* * PASS
+--------------------------------------------------
+TESTING OPEN TIMES:
+COLD:
+Time to open AudioUnit:         17.301 ms
+WARM:
+Time to open AudioUnit:         3.160  ms
+This AudioUnit is a version 2 implementation.
+FIRST TIME:
+Time for initialization:        61.014 ms
+
+* * PASS
+--------------------------------------------------
+VERIFYING DEFAULT SCOPE FORMATS:
+Input Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Input
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+    Has Channel Layouts: 0x640001 0x650002 0x660002 0x670002 0x6A0002 
+    Default Layout:
+	Tag=0x650002, Num Chan Descs=0
+
+Output Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Output
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+    Has Channel Layouts: 0x640001 0x650002 0x660002 0x670002 0x6A0002 
+    Default Layout:
+	Tag=0x650002, Num Chan Descs=0
+
+* * PASS
+--------------------------------------------------
+VERIFYING REQUIRED PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING RECOMMENDED PROPERTIES:
+  VERIFYING PROPERTY: Latency
+    PASS
+  VERIFYING PROPERTY: Tail Time
+    PASS
+  VERIFYING PROPERTY: Bypass Effect
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING OPTIONAL PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING SPECIAL PROPERTIES:
+
+VERIFYING CUSTOM UI
+Cocoa Views Available: 1
+  JUCE_AUCocoaViewClass_c123e2f5eda9b1e6
+    PASS
+
+HAS FACTORY PRESETS
+    ID:   0    Name: INFEED Bochka
+    ID:   1    Name: Pieno
+    ID:   2    Name: Sul Colpo
+    ID:   3    Name: Steel Tank
+    ID:   4    Name: Pipe Echo
+    ID:   5    Name: Warehouse
+    ID:   6    Name: Dry Bochka
+    ID:   7    Name: Deep Sub
+    ID:   8    Name: Wobble
+    ID:   9    Name: Key Room
+    ID:  10    Name: Burnt Room
+    ID:  11    Name: Wide
+
+VERIFYING CLASS INFO
+    PASS
+
+TESTING HOST CALLBACKS
+    PASS
+
+* * PASS
+--------------------------------------------------
+PUBLISHED PARAMETER INFO:
+
+# # # 33 Global Scope Parameters:
+Parameter ID:96850
+Name: Pitch Arc
+Parameter Type: Generic
+Values: Minimum = -6.00, Default = 1.20, Maximum = 6.00
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:106079
+Name: Key
+Parameter Type: Indexed
+Values: Minimum = C, Default = A#, Maximum = B
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 12
+Value: 0,  String: C
+Value: 1,  String: C#
+Value: 2,  String: D
+Value: 3,  String: D#
+Value: 4,  String: E
+Value: 5,  String: F
+Value: 6,  String: F#
+Value: 7,  String: G
+Value: 8,  String: G#
+Value: 9,  String: A
+Value: 10,  String: A#
+Value: 11,  String: B
+  -parameter PASS
+
+Parameter ID:108124
+Name: Mix
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:110414
+Name: Output
+Parameter Type: Generic
+Values: Minimum = -24.0, Default = 0.0, Maximum = 12.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:114240
+Name: Sub
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 200.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3029410
+Name: Body (Classico-Pieno)
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 0.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3094713
+Name: Duck
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 60.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3357649
+Name: Move
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 300.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3506395
+Name: Room
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 50.0, Maximum = 150.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3541528
+Name: Sub Crossover
+Parameter Type: Generic
+Values: Minimum = 50, Default = 90, Maximum = 150
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:107027353
+Name: Pulse 1/8
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 50.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:107028782
+Name: Punch
+Parameter Type: Generic
+Values: Minimum = -24.0, Default = 4.1, Maximum = 12.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:108698326
+Name: Room Filter Q
+Parameter Type: Generic
+Values: Minimum = 0.30, Default = 1.50, Maximum = 8.00
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:109407362
+Name: Shift
+Parameter Type: Generic
+Values: Minimum = 0.00, Default = 49.35, Maximum = 100.00
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:113126854
+Name: Room Width
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 50.0, Maximum = 200.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:334160461
+Name: Room Drive Amount
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 14.0, Maximum = 30.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:544729139
+Name: Room Filter
+Parameter Type: Indexed
+Values: Minimum = Off, Default = Off, Maximum = Peak
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: Off
+Value: 1,  String: High Pass
+Value: 2,  String: Band Pass
+Value: 3,  String: Low Pass
+Value: 4,  String: Peak
+  -parameter PASS
+
+Parameter ID:764278408
+Name: Bounce 1/8
+Parameter Type: Generic
+Values: Minimum = 0.00, Default = 1.50, Maximum = 6.00
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1055095151
+Name: Room Drive
+Parameter Type: Indexed
+Values: Minimum = Off, Default = Off, Maximum = Sine Fold
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 6
+Value: 0,  String: Off
+Value: 1,  String: Laser
+Value: 2,  String: Diode
+Value: 3,  String: Fuzz
+Value: 4,  String: Metal Lock
+Value: 5,  String: Sine Fold
+  -parameter PASS
+
+Parameter ID:1100096714
+Name: Punch Fade
+Parameter Type: Generic
+Values: Minimum = 5.0, Default = 35.0, Maximum = 150.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1125333424
+Name: Key Octave
+Parameter Type: Indexed
+Values: Minimum = 0, Default = 1, Maximum = 2
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 3
+Value: 0,  String: 0
+Value: 1,  String: 1
+Value: 2,  String: 2
+  -parameter PASS
+
+Parameter ID:1157620274
+Name: Rumble Size
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 50.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1157655459
+Name: Rumble Tone
+Parameter Type: Generic
+Values: Minimum = 120, Default = 320, Maximum = 1200
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1227636369
+Name: Rumble
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 150.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1322292809
+Name: Sub Fixed
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 200.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1512889721
+Name: Rumble Drive
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 14.0, Maximum = 30.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1628779060
+Name: Punch Cut
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 100.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1628787207
+Name: Punch Length
+Parameter Type: Generic
+Values: Minimum = 5.0, Default = 15.0, Maximum = 200.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1893075663
+Name: Room Key Lock
+Parameter Type: Boolean
+Values: Minimum = Off, Default = Off, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1973757427
+Name: Room Filter Freq
+Parameter Type: Generic
+Values: Minimum = 100, Default = 800, Maximum = 8000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1974136700
+Name: Room Size
+Parameter Type: Generic
+Values: Minimum = 0.0, Default = 60.0, Maximum = 100.0
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1974177651
+Name: Room Tune
+Parameter Type: Generic
+Values: Minimum = -12.00, Default = 0.00, Maximum = 12.00
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1974181557
+Name: Room Type
+Parameter Type: Indexed
+Values: Minimum = Metal, Default = Metal, Maximum = Warehouse
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: Metal
+Value: 1,  String: Tank
+Value: 2,  String: Pipe
+Value: 3,  String: Container
+Value: 4,  String: Warehouse
+  -parameter PASS
+
+Testing that parameters retain value across reset and initialization
+  PASS
+
+* * PASS
+--------------------------------------------------
+FORMAT TESTS:
+
+Reported Channel Capabilities (explicit):
+      [1, 1]  [2, 2]  
+
+Input/Output Channel Handling:
+1-1   1-2   1-4   1-5   1-6   1-7   1-8   2-2   2-4   2-5   2-6   2-7   2-8   4-4   4-5   5-5   6-6   7-7   8-8
+X                                         X                                                                       
+
+# # AudioChannelLayouts (5), Input Scope:
+ChannelLayout is Writable: T
+The Unit publishes the following Channel Layouts:
+  0x640001, 0x650002, 0x660002, 0x670002, 0x6A0002, 
+
+Is Audio Channel Layout Available:
+Mono    Stereo  Binau.  AU_4    Ambi.   AU_5    AU_5_0  AU_6    AU_6_0  AU_7_0  AU_7_0F AU_8    AU_5_1  AU_6_1  AU_7_1  AU_7_1F 
+X       X       X                                                                                                               
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x640001, Success - did not reset format with mis-matched layout
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x650002, Successsful
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x6A0002, Successsful
+
+# # AudioChannelLayouts (5), Output Scope:
+ChannelLayout is Writable: T
+The Unit publishes the following Channel Layouts:
+  0x640001, 0x650002, 0x660002, 0x670002, 0x6A0002, 
+
+Is Audio Channel Layout Available:
+Mono    Stereo  Binau.  AU_4    Ambi.   AU_5    AU_5_0  AU_6    AU_6_0  AU_7_0  AU_7_0F AU_8    AU_5_1  AU_6_1  AU_7_1  AU_7_1F 
+X       X       X                                                                                                               
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x640001, Success - did not reset format with mis-matched layout
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x650002, Successsful
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x6A0002, Successsful
+
+* * PASS
+--------------------------------------------------
+RENDER TESTS:
+
+Input Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Output Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Render Test at 512 frames
+Slicing Render Test at 64 frames
+  PASS
+
+
+Render Test at 64 frames, sample rate: 22050 Hz
+Render Test at 137 frames, sample rate: 96000 Hz
+Render Test at 4096 frames, sample rate: 48000 Hz
+Render Test at 4096 frames, sample rate: 192000 Hz
+Render Test at 4096 frames, sample rate: 11025 Hz
+Render Test at 512 frames, sample rate: 44100 Hz
+  PASS
+
+1 Channel Test:
+Render Test at 512 frames
+  PASS
+
+Checking connection semantics:
+Connection format:
+AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+  PASS
+
+Bad Max Frames - Render should fail
+  PASS
+
+Checking parameter setting
+Using AudioUnitSetParameter
+Using AudioUnitScheduleParameter
+  PASS
+
+Checking ramped parameter scheduling
+  PASS
+
+Test MIDI
+  PASS
+
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------

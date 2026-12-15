@@ -1,0 +1,36 @@
+OK   44100: nessun valore non valido
+OK   44100: picco mai sopra 0.98 (0.980000)
+OK   44100: latenza dichiarata = 20 ms (882 campioni)
+OK   44100: un colpo per battito (24/24)
+OK   44100: volume medio tra -16 e -5 dB (-7.102972)
+OK   44100: volume stabile tra le battute (-0.100874 dB)
+OK   44100: nessun salto brusco (0.306562 contro 1.134781 del punch)
+OK   44100: blocchi da 1, 97 e 512 campioni danno lo stesso suono
+OK   44100: Mix 0 = originale identico (ritardato)
+OK   Room tipo 0: valori validi
+OK   Room tipo 1: valori validi
+OK   Room tipo 2: valori validi
+OK   Room tipo 3: valori validi
+OK   Room tipo 4: valori validi
+OK   Body e Size girati mentre suona: nessun salto (0.309098)
+OK   Shift 0: volume vicino al default
+OK   48000: nessun valore non valido
+OK   48000: picco mai sopra 0.98 (0.980000)
+OK   48000: latenza dichiarata = 20 ms (960 campioni)
+OK   48000: un colpo per battito (24/24)
+OK   48000: volume medio tra -16 e -5 dB (-7.327104)
+OK   48000: volume stabile tra le battute (0.040446 dB)
+OK   48000: nessun salto brusco (0.307219 contro 1.067175 del punch)
+OK   48000: blocchi da 1, 97 e 512 campioni danno lo stesso suono
+OK   48000: Mix 0 = originale identico (ritardato)
+OK   96000: nessun valore non valido
+OK   96000: picco mai sopra 0.98 (0.980000)
+OK   96000: latenza dichiarata = 20 ms (1920 campioni)
+OK   96000: un colpo per battito (24/24)
+OK   96000: volume medio tra -16 e -5 dB (-8.189325)
+OK   96000: volume stabile tra le battute (-0.018248 dB)
+OK   96000: nessun salto brusco (0.356766 contro 1.113465 del punch)
+OK   96000: blocchi da 1, 97 e 512 campioni danno lo stesso suono
+OK   96000: Mix 0 = originale identico (ritardato)
+
+Tutti i controlli superati
